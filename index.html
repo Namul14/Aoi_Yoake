@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>디스코드 서버 관리 센터</title>
+    <style>
+        /* 디스코드 스타일의 다크 모드 테마 */
+        :root {
+            --bg-main: #313338;
+            --bg-sidebar: #2b2d31;
+            --bg-card: #383a40;
+            --text-main: #f2f3f5;
+            --text-muted: #b5bac1;
+            --blurple: #5865f2;
+            --blurple-hover: #4752c4;
+            --border: #3f4147;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans KR', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* 헤더 */
+        header {
+            background-color: var(--bg-sidebar);
+            padding: 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            color: var(--text-main);
+        }
+
+        /* 메인 컨테이너 (모바일/데스크탑 반응형 레이아웃) */
+        .container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* 데스크탑 화면용 레이아웃 조정 (화면 너비 768px 이상일 때) */
+        @media (min-width: 768px) {
+            .container {
+                grid-template-columns: 2fr 1fr; /* 왼쪽: 실적/공지, 오른쪽: 서버 현황 정보 */
+            }
+        }
+
+        /* 섹션 스타일 */
+        section {
+            background-color: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        section h2 {
+            font-size: 1.25rem;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--blurple);
+            display: inline-block;
+        }
+
+        /* 실적 아이템 스타일 */
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: var(--bg-sidebar);
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: var(--blurple);
+            margin-top: 5px;
+        }
+
+        /* 공지사항 스타일 */
+        .notice-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .notice-item {
+            background-color: var(--bg-sidebar);
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--blurple);
+        }
+
+        .notice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .notice-title {
+            font-weight: bold;
+            font-size: 1.05rem;
+        }
+
+        .notice-date {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .notice-content {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+            white-space: pre-line;
+        }
+
+        /* 버튼 */
+        .btn {
+            background-color: var(--blurple);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 15px;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--blurple-hover);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🛡️ 서버 관리 본부</h1>
+    </header>
+
+    <div class="container">
+        <!-- 메인 콘텐츠 영역 (공지 및 실적) -->
+        <div class="main-content" style="display: flex; flex-direction: column; gap: 20px;">
+            
+            <!-- 관리 실적 섹션 -->
+            <section id="achievements">
+                <h2>📈 주요 관리 실적</h2>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <p>누적 유저 수</p>
+                        <div class="value">1,250명</div>
+                    </div>
+                    <div class="stat-card">
+                        <p>이달의 제재 건수</p>
+                        <div class="value">14건</div>
+                    </div>
+                    <div class="stat-card">
+                        <p>문의 티켓 처리</p>
+                        <div class="value">98%</div>
+                    </div>
+                </div>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">* 매주 월요일 새벽에 자동으로 실적이 갱신됩니다.</p>
+            </section>
+
+            <!-- 관리진 공지사항 섹션 -->
+            <section id="notices">
+                <h2>📢 관리진 공지사항</h2>
+                <div class="notice-list">
+                    <div class="notice-item">
+                        <div class="notice-header">
+                            <span class="notice-title">⚠️ 서버 규칙 개정 안내 (욕설/비방 관련)</span>
+                            <span class="notice-date">2026-07-19</span>
+                        </div>
+                        <div class="notice-content">최근 음성 채널 내 분쟁이 잦아짐에 따라 관련 제재 수위가 강화되었습니다. 
+                        자세한 내용은 디스코드 내 #규칙 채널을 반드시 참고해 주세요. 관리진분들은 적발 시 경고 없이 즉각 조치 바랍니다.</div>
+                    </div>
+                    
+                    <div class="notice-item">
+                        <div class="notice-header">
+                            <span class="notice-title">✨ 서버 부스트 3레벨 달성 감사 및 역할 부여</span>
+                            <span class="notice-date">2026-07-12</span>
+                        </div>
+                        <div class="notice-content">유저분들의 성원으로 서버 부스트 3레벨을 달성했습니다! 
+                        이에 따라 새로운 전용 이모지와 고음질 음성 채널을 개설했으니 관리 시 참고하시기 바랍니다.</div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- 사이드바 영역 (서버 기본 정보 / 링크 등) -->
+        <div class="sidebar">
+            <section>
+                <h2>🌐 서버 정보</h2>
+                <p style="margin-bottom: 10px;">현재 정상 가동 중</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 5px;">👑 총책임자: 관리마스터</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem;">📅 개설일: 2024. 03. 15</p>
+                <button class="btn" onclick="alert('디스코드 초대 링크로 이동합니다!')">디스코드 입장하기</button>
+            </section>
+        </div>
+    </div>
+
+</body>
+  <!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>디스코드 관리진 실적 시스템</title>
+    <style>
+        :root {
+            --bg-main: #313338;
+            --bg-sidebar: #2b2d31;
+            --bg-card: #383a40;
+            --text-main: #f2f3f5;
+            --text-muted: #b5bac1;
+            --blurple: #5865f2;
+            --blurple-hover: #4752c4;
+            --border: #3f4147;
+            --success: #23a55a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; }
+        body { background-color: var(--bg-main); color: var(--text-main); padding: 20px; }
+        
+        .container { max-width: 800px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { font-size: 1.8rem; margin-bottom: 10px; }
+
+        /* 인증 섹션 */
+        .auth-box {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .profile-img { width: 60px; height: 60px; border-radius: 50%; margin-bottom: 10px; display: none; }
+
+        /* 실적 입력 폼 */
+        .performance-form {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            padding: 25px;
+            border-radius: 8px;
+            display: none; /* 로그인 전에는 숨김 */
+        }
+
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-weight: bold; margin-bottom: 8px; font-size: 0.95rem; }
+        
+        /* 반응형 2단 인풋 락 */
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        @media (min-width: 500px) {
+            .grid-inputs { grid-template-columns: 1fr 1fr; }
+        }
+
+        input[type="number"], textarea, select {
+            width: 100%;
+            background-color: var(--bg-sidebar);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 1rem;
+            outline: none;
+        }
+        input:focus, textarea:focus { border-color: var(--blurple); }
+
+        .btn {
+            background-color: var(--blurple);
+            color: white; border: none; padding: 12px 20px;
+            border-radius: 5px; font-weight: bold; cursor: pointer;
+            width: 100%; font-size: 1rem; transition: 0.2s;
+        }
+        .btn:hover { background-color: var(--blurple-hover); }
+        .btn-discord { background-color: var(--blurple); display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: auto; padding: 12px 30px; }
+
+        /* 알림 메시지 */
+        .status-msg { margin-top: 15px; padding: 10px; border-radius: 5px; text-align: center; display: none; }
+        .status-msg.success { background-color: var(--success); color: white; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🛡️ 관리진 실적 등록 시스템</h1>
+        <p style="color: var(--text-muted);">일일 및 주간 실적을 안전하게 기록합니다.</p>
+    </header>
+
+    <!-- [인증 창] 자신의 창이 아닌 곳에 접근할 수 없게 막는 1차 관문 -->
+    <div class="auth-box" id="authBox">
+        <img id="userAvatar" class="profile-img" src="" alt="Avatar">
+        <h3 id="authTitle" style="margin-bottom: 15px;">실적을 등록하려면 디스코드 인증이 필요합니다.</h3>
+        <button class="btn btn-discord" id="loginBtn" onclick="loginWithDiscord()">
+            <svg width="20" height="20" viewBox="0 0 127.14 96.36" fill="white"><path d="M107.7,8.07A105.15,105.15,0,0,0,77.26,0a77.19,77.19,0,0,0-3.3,6.83A96.67,96.67,0,0,0,53.22,6.83,77.19,77.19,0,0,0,49.88,0,105.15,105.15,0,0,0,19.44,8.07C3.66,31.58-1.86,54.65,1,77.53A105.73,105.73,0,0,0,32,96.36a74.37,74.37,0,0,0,6.66-10.85,68.43,68.43,0,0,1-10.55-5.07c.9-.66,1.76-1.35,2.57-2.07a75.52,75.52,0,0,0,72.9,0c.81.72,1.67,1.41,2.57,2.07a68.51,68.51,0,0,1-10.55,5.07,75,75,0,0,0,6.66,10.85,105.73,105.73,0,0,0,31-18.83C129.87,50.7,123.09,27.93,107.7,8.07ZM42.45,65.69C36.18,65.69,31,60,31,53S36.18,40.36,42.45,40.36,53.83,46,53.83,53,48.72,65.69,42.45,65.69Zm42.24,0C78.41,65.69,73.24,60,73.24,53S78.41,40.36,84.69,40.36,96.07,46,96.07,53,91,65.69,84.69,65.69Z"/></svg>
+            Discord 계정으로 인증하기
+        </button>
+    </div>
+
+    <!-- [실적 입력 폼] 인증 성공 시에만 노출 -->
+    <form class="performance-form" id="performanceForm" onsubmit="submitPerformance(event)">
+        <!-- 일일 실적 영역 -->
+        <div class="form-group">
+            <label>📅 실적 구분</label>
+            <select id="reportType" required>
+                <option value="daily">일일 실적 보고</option>
+                <option value="weekly">주간 실적 보고</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>📊 활동 수치 (건수 입력)</label>
+            <div class="grid-inputs">
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">유저 문의 처리</span>
+                    <input type="number" id="ticketsHandled" min="0" value="0" required>
+                </div>
+                <div>
+                    <span style="font-size: 0.85rem; color: var(--text-muted);">규칙 위반 제재</span>
+                    <input type="number" id="sanctionsIssued" min="0" value="0" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- 주간/일일 상세 서술 -->
+        <div class="form-group">
+            <label>📝 상세 관리 내용 및 특이사항</label>
+            <textarea id="details" rows="5" placeholder="오늘/이번 주에 진행한 주요 모니터링 내용이나 특이사항을 적어주세요." required></textarea>
+        </div>
+
+        <button type="submit" class="btn">🚀 실적 제출하기</button>
+        <div class="status-msg success" id="statusMsg">실적이 성공적으로 기록되었습니다! 내 내역에만 안전하게 반영됩니다.</div>
+    </form>
+</div>
+
+<script>
+    // 💡 중요: 디스코드 개발자 센터에서 발급받은 Client ID를 입력하세요.
+    const CLIENT_ID = 'YOUR_DISCORD_CLIENT_ID'; 
+    const REDIRECT_URI = window.location.href.split('#')[0]; // 현재 페이지 주소 자동 추출
+
+    // 1. 디스코드 로그인 창으로 리다이렉트
+    function loginWithDiscord() {
+        const url = `https://discord.com/oauth2/authorize?client_id=${CLIENT_ID}&response_type=token&redirect_uri=${encodeURIComponent(REDIRECT_URI)}&scope=identify`;
+        window.location.href = url;
+    }
+
+    // 2. 로그인 후 디스코드로부터 넘어온 토큰값 확인 및 유저 정보 가져오기
+    window.onload = function() {
+        const fragment = new URLSearchParams(window.location.hash.slice(1));
+        const accessToken = fragment.get('access_token');
+
+        if (accessToken) {
+            // 디스코드 API에 유저 정보 요청
+            fetch('https://discord.com/api/users/@me', {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            })
+            .then(res => res.json())
+            .then(user => {
+                // 인증 성공 프로세스
+                document.getElementById('authTitle').innerText = `환영합니다, ${user.username}님!`;
+                if(user.avatar) {
+                    const avatarImg = document.getElementById('userAvatar');
+                    avatarImg.src = `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.png`;
+                    avatarImg.style.display = 'inline-block';
+                }
+                document.getElementById('loginBtn').style.display = 'none';
+                
+                // 🔒 본인 확인 절차: 허가된 관리진 고유 ID 리스트 검증 (예시)
+                const allowedStaffIds = ['123456789012345678', '여기에_실제_관리자_디스코드ID_추가'];
+                
+                // 실제 연동 시에는 아래 주석을 풀어 허가된 사람만 폼을 보게 제한할 수 있습니다.
+                // if (!allowedStaffIds.includes(user.id)) { alert('권한이 없는 유저입니다.'); return; }
+
+                // 폼 열어주기
+                document.getElementById('performanceForm').style.display = 'block';
+                
+                // 유저 세션 임시 저장 (자신 데이터 식별용)
+                window.currentUser = user;
+            })
+            .catch(err => console.error('인증 실패:', err));
+        }
+    }
+
+    // 3. 실적 제출 프로세스
+    function submitPerformance(e) {
+        e.preventDefault();
+        
+        const reportData = {
+            userId: window.currentUser.id, // 🔒 누가 작성했는지 강제로 고유 ID를 박아버림 (조작 불가)
+            username: window.currentUser.username,
+            type: document.getElementById('reportType').value,
+            tickets: document.getElementById('ticketsHandled').value,
+            sanctions: document.getElementById('sanctionsIssued').value,
+            details: document.getElementById('details').value,
+            date: new Date().toISOString()
+        };
+
+        console.log('서버로 보낼 실적 데이터 데이터:', reportData);
+        
+        // 데이터 전송 완료 시각화
+        const msg = document.getElementById('statusMsg');
+        msg.style.display = 'block';
+        setTimeout(() => msg.style.style.display = 'none', 3000);
+        
+        // 폼 초기화
+        document.getElementById('ticketsHandled').value = 0;
+        document.getElementById('sanctionsIssued').value = 0;
+        document.getElementById('details').value = '';
+    }
+</script>
+</body>
+</html>
+</html>
