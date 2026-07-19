@@ -3,13 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>디스코드 서버 대시보드</title>
+    <title>푸른 새벽 서버 대시보드</title>
+    <!-- 구글 폰트 (Pretendard 스타일의 영문/한글 조합을 위해 본고딕 지정) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    
     <!-- Firebase SDK (v10) 로드 -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, collection, addDoc, getDoc, doc, getDocs, query, orderBy } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-        // ⚠️ [필독] 구글 Firebase 콘솔에서 발급받은 본인의 설정을 여기에 붙여넣으셔야 정상 작동합니다!
         const firebaseConfig = {
             apiKey: "YOUR_API_KEY",
             authDomain: "YOUR_AUTH_DOMAIN",
@@ -19,7 +23,6 @@
             appId: "YOUR_APP_ID"
         };
 
-        // Firebase 초기화
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
 
@@ -28,18 +31,22 @@
     </script>
     <style>
         :root {
-            /* 새벽 감성 컬러 매칭 및 디스코드 포인트 컬러 수정 */
-            --bg-gradient: linear-gradient(135deg, #050B14 0%, #1C2D42 55%, #EAEFF8 100%);
-            --bg-sidebar: rgba(15, 23, 42, 0.65); /* 투명도가 도는 새벽 안개 느낌 */
-            --bg-card: rgba(15, 23, 42, 0.45);
-            --bg-input: rgba(5, 11, 20, 0.6);
-            --text-main: #F0F4F8; /* 눈이 편안한 밝은 백색 */
-            --text-muted: #94A3B8; /* 서브 텍스트용 새벽 안개 회색 */
-            --blurple: #38BDF8; /* 새벽별 같은 스카이 블루 포인트 */
-            --blurple-hover: #0EA5E9;
-            --border: rgba(255, 255, 255, 0.08); /* 은은한 유리 경계선 효과 */
-            --danger: #ef4444;
-            --success: #10b981;
+            /* 밤 느낌을 줄이고 안개 낀 새벽빛을 극대화한 컬러 에셋 */
+            --bg-gradient: linear-gradient(135deg, #0f1c3f 0%, #2b4570 45%, #e2eafc 100%);
+            --bg-glass-header: rgba(43, 69, 112, 0.25);
+            --bg-glass-card: rgba(255, 255, 255, 0.06);
+            --bg-glass-item: rgba(15, 28, 63, 0.25);
+            --bg-input: rgba(255, 255, 255, 0.08);
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-dark: #1e293b;
+            
+            --accent-blue: #7dd3fc; /* 새벽빛 스카이 블루 */
+            --accent-glow: rgba(125, 211, 252, 0.3);
+            --border: rgba(255, 255, 255, 0.12);
+            --danger: #f43f5e;
+            --success: #34d399;
         }
         
         * { 
@@ -47,141 +54,230 @@
             margin: 0; 
             padding: 0; 
             font-family: 'Noto Sans KR', sans-serif; 
+            letter-spacing: -0.02em;
         }
         
-        /* 전체 화면을 채우는 부드러운 새벽녘 그라데이션 배경 구현 */
         body { 
             background: var(--bg-gradient); 
             background-attachment: fixed;
             color: var(--text-main); 
             min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
         }
         
         header { 
-            background-color: var(--bg-sidebar); 
-            backdrop-filter: blur(8px);
-            -webkit-backdrop-filter: blur(8px);
-            padding: 20px; 
+            background-color: var(--bg-glass-header); 
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            padding: 24px; 
             text-align: center; 
             border-bottom: 1px solid var(--border); 
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #ffffff, #e2eafc, #cbd5e1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
         
         .container { 
             display: grid; 
             grid-template-columns: 1fr; 
-            gap: 20px; 
-            padding: 20px; 
-            max-width: 1200px; 
+            gap: 30px; 
+            padding: 40px 20px; 
+            max-width: 1140px; 
             margin: 0 auto; 
         }
-        @media (min-width: 768px) { .container { grid-template-columns: 3fr 2fr; } }
+        @media (min-width: 768px) { .container { grid-template-columns: 1.4fr 1fr; } }
 
-        /* 컴포넌트 유리기믹(Glassmorphism) 입혀서 그라데이션이 투명하게 비치도록 설정 */
+        /* 세련된 엠비언트 라이트가 들어간 미학적 글래스 카드 */
         section { 
-            background-color: var(--bg-card); 
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            padding: 20px; 
-            border-radius: 12px; 
+            background-color: var(--bg-glass-card); 
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            padding: 30px; 
+            border-radius: 20px; 
             border: 1px solid var(--border); 
             height: fit-content; 
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            box-shadow: 0 20px 50px rgba(15, 23, 42, 0.15), 
+                        inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         
-        /* 타이틀 글자 자체에 입히는 새벽빛 그라데이션 */
         section h2 { 
-            font-size: 1.25rem; 
-            margin-bottom: 15px; 
-            padding-bottom: 8px; 
-            background: linear-gradient(to right, #FFFFFF, #93C5FD, #38BDF8);
+            font-size: 1.15rem; 
+            margin-bottom: 24px; 
+            padding-bottom: 6px; 
+            background: linear-gradient(135deg, #ffffff, #93c5fd);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             display: inline-block; 
             font-weight: 700;
+            text-transform: uppercase;
         }
 
-        /* 공지사항 스타일 */
-        .notice-list { display: flex; flex-direction: column; gap: 15px; }
-        .notice-item { background-color: var(--bg-sidebar); padding: 15px; border-radius: 8px; border-left: 4px solid var(--blurple); border-top: 1px solid var(--border); border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); }
-        .notice-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; flex-wrap: wrap; font-size: 0.95rem;}
-        .notice-date { font-size: 0.85rem; color: var(--text-muted); font-weight: normal; }
-        .notice-content { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; white-space: pre-line; }
+        /* 공지사항 피드 리디자인 */
+        .notice-list { display: flex; flex-direction: column; gap: 16px; }
+        .notice-item { 
+            background-color: var(--bg-glass-item); 
+            padding: 20px; 
+            border-radius: 14px; 
+            border: 1px solid var(--border);
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        .notice-item:hover {
+            transform: translateY(-2px);
+            border-color: rgba(125, 211, 252, 0.3);
+        }
+        .notice-header { display: flex; justify-content: space-between; align-items: center; font-weight: 500; margin-bottom: 10px; flex-wrap: wrap; gap: 6px;}
+        .notice-header span { font-size: 1rem; color: #ffffff; }
+        .notice-date { font-size: 0.8rem; color: var(--text-muted); font-weight: 300; }
+        .notice-content { color: #cbd5e1; font-size: 0.9rem; line-height: 1.6; white-space: pre-line; font-weight: 300; }
 
-        /* 보안인증 및 실적입력 폼 스타일 */
-        .lock-screen, .dashboard-form { background-color: var(--bg-sidebar); padding: 20px; border-radius: 8px; border: 1px solid var(--border); text-align: center; }
-        .dashboard-form { display: none; text-align: left; }
+        /* 보안인증 및 대시보드 폼 컴포넌트 */
+        .lock-screen, .dashboard-form { 
+            background-color: var(--bg-glass-item); 
+            padding: 24px; 
+            border-radius: 14px; 
+            border: 1px solid var(--border); 
+        }
+        .lock-screen { text-align: center; }
+        .dashboard-form { display: none; }
         
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 6px; color: #E2E8F0; }
-        input, textarea, select { width: 100%; background-color: var(--bg-input); border: 1px solid var(--border); color: var(--text-main); padding: 10px; border-radius: 6px; outline: none; transition: 0.2s; }
-        input:focus, textarea:focus, select:focus { border-color: var(--blurple); box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 8px; color: #cbd5e1; }
+        
+        /* 미니멀한 인풋 폼 스타일 */
+        input, textarea, select { 
+            width: 100%; 
+            background-color: var(--bg-input); 
+            border: 1px solid var(--border); 
+            color: var(--text-main); 
+            padding: 12px 16px; 
+            border-radius: 10px; 
+            outline: none; 
+            font-size: 0.9rem;
+            transition: all 0.3s ease; 
+        }
+        input:focus, textarea:focus, select:focus { 
+            border-color: var(--accent-blue); 
+            background-color: rgba(15, 28, 63, 0.4);
+            box-shadow: 0 0 15px var(--accent-glow); 
+        }
 
-        .btn { background-color: var(--blurple); color: #0F172A; border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; }
-        .btn:hover { background-color: var(--blurple-hover); color: white; }
-        .btn-logout { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border); margin-top: 10px; }
-        .btn-logout:hover { background-color: var(--danger); color: white; border-color: var(--danger); }
+        /* 버튼 그래디언트 및 그림자 이펙트 */
+        .btn { 
+            background: linear-gradient(135deg, #f8fafc 0%, #e2eafc 100%);
+            color: var(--text-dark); 
+            border: none; 
+            padding: 14px 20px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            font-size: 0.95rem;
+            cursor: pointer; 
+            width: 100%; 
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .btn:hover { 
+            transform: translateY(-1px);
+            box-shadow: 0 6px 20px rgba(255,255,255,0.15);
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #34d399 0%, #059669 100%);
+            color: white;
+        }
+        .btn-submit:hover {
+            box-shadow: 0 6px 20px rgba(52, 211, 153, 0.3);
+        }
 
-        .badge { background-color: rgba(56, 189, 248, 0.2); color: var(--blurple); border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; margin-left: 5px; }
+        .btn-logout { 
+            background: transparent; 
+            color: var(--text-muted); 
+            border: 1px solid var(--border); 
+            margin-top: 12px; 
+            box-shadow: none;
+        }
+        .btn-logout:hover { 
+            background-color: rgba(244, 63, 94, 0.15); 
+            color: #fda4af; 
+            border-color: var(--danger);
+            box-shadow: none;
+            transform: none;
+        }
+
+        .badge { 
+            background-color: rgba(125, 211, 252, 0.12); 
+            color: var(--accent-blue); 
+            border: 1px solid rgba(125, 211, 252, 0.2); 
+            padding: 3px 8px; 
+            border-radius: 6px; 
+            font-size: 0.75rem; 
+            margin-left: 6px; 
+            font-weight: 500;
+        }
     </style>
 </head>
 <body>
 
     <header>
-        <h1 style="background: linear-gradient(to right, #FFFFFF, #EAEFF8, #93C5FD); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800;">🛡️ 디스코드 서버 관리 본부</h1>
+        <h1>🛡️ DISCORD MANAGEMENT HQ</h1>
     </header>
 
     <div class="container">
-        <!-- [공개 영역] 일반 유저/방문자 모두가 보는 공지사항 -->
+        <!-- 공지사항 뷰어 -->
         <section>
-            <h2>📢 관리진 공지사항</h2>
+            <h2>📢 System Notices</h2>
             <div class="notice-list" id="noticeContainer">
-                <p style="color: var(--text-muted);">공지사항을 불러오는 중입니다...</p>
+                <p style="color: var(--text-muted); font-size: 0.9rem; font-weight: 300;">데이터를 동기화하는 중입니다...</p>
             </div>
         </section>
 
-        <!-- [보안 영역] 고유 권한 코드가 있어야만 뚫리는 실적 입력 시스템 -->
+        <!-- 실적 입력 코어 -->
         <section>
-            <h2>📈 관리 실적 시스템</h2>
+            <h2>📈 Performance Core</h2>
             
-            <!-- 권한 코드 입력창 (인증 전) -->
+            <!-- 게이트 (인증 전) -->
             <div class="lock-screen" id="lockScreen">
-                <p style="margin-bottom: 12px; color: var(--text-muted); font-size: 0.9rem;">발급받은 권한 코드를 입력하면 실적 입력창이 열립니다.</p>
+                <p style="margin-bottom: 20px; color: var(--text-muted); font-size: 0.85rem; font-weight: 300;">액세스 코드를 입력하면 인프라가 활성화됩니다.</p>
                 <div class="form-group">
-                    <input type="password" id="authCode" placeholder="🔒 고유 권한 코드 입력" style="text-align: center;">
+                    <input type="password" id="authCode" placeholder="🔒 Enter Verification Code" style="text-align: center;">
                 </div>
                 <button class="btn" onclick="verifyStaffCode()">인증 및 접속</button>
             </div>
 
-            <!-- 대시보드 폼 (권한 인증 성공 시 전환됨) -->
+            <!-- 메인 인풋 제어판 (인증 후) -->
             <div class="dashboard-form" id="dashboardForm">
-                <div style="margin-bottom: 15px; font-size: 0.95rem; border-bottom: 1px solid var(--border); padding-bottom: 10px;">
-                    접속자: <span id="staffName" style="font-weight: bold;">-</span>
+                <div style="margin-bottom: 20px; font-size: 0.9rem; border-bottom: 1px solid var(--border); padding-bottom: 14px; color: #cbd5e1;">
+                    접속 세션: <span id="staffName" style="font-weight: 500; color: #fff;">-</span>
                     <span class="badge" id="staffRole">-</span>
                 </div>
                 
                 <form onsubmit="uploadReport(event)">
                     <div class="form-group">
-                        <label>📅 주기 선택</label>
+                        <label>📅 보고 사이클</label>
                         <select id="reportType">
                             <option value="일일 실적">일일 실적 보고</option>
                             <option value="주간 실적">주간 실적 보고</option>
                         </select>
                     </div>
-                    <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                    <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
                         <div>
-                            <label>티켓 처리</label>
+                            <label>티켓 핸들링</label>
                             <input type="number" id="tickets" min="0" value="0">
                         </div>
                         <div>
-                            <label>유저 제재</label>
+                            <label>모더레이션 건수</label>
                             <input type="number" id="sanctions" min="0" value="0">
                         </div>
                     </div>
                     <div class="form-group">
-                        <label>📝 상세 내역 및 특이사항</label>
-                        <textarea id="details" rows="4" placeholder="오늘 또는 이번 주에 진행한 세부 관리 내역을 입력하세요" required></textarea>
+                        <label>📝 모니터링 로그 및 서머리</label>
+                        <textarea id="details" rows="5" placeholder="프로젝트 특이사항 및 세부 작업 세션을 기술하세요" required></textarea>
                     </div>
-                    <button type="submit" class="btn" style="background-color: var(--success); color: white;">🚀 내 실적 제출하기</button>
+                    <button type="submit" class="btn btn-submit">🚀 내 실적 제출하기</button>
                 </form>
                 <button class="btn btn-logout" onclick="lockDashboard()">안전 로그아웃</button>
             </div>
@@ -191,7 +287,6 @@
 <script>
     let currentStaff = null;
 
-    // 페이지 접속 시 Firebase에서 공지사항을 실시간으로 가져오는 로직
     window.addEventListener('DOMContentLoaded', async () => {
         setTimeout(async () => {
             try {
@@ -203,7 +298,7 @@
                 container.innerHTML = '';
 
                 if(querySnapshot.empty) {
-                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem;">현재 등록된 공지사항이 없습니다.</p>';
+                    container.innerHTML = '<p style="color: var(--text-muted); font-size: 0.9rem; font-weight:300;">현재 인덱싱된 공지사항이 없습니다.</p>';
                     return;
                 }
 
@@ -213,7 +308,7 @@
                     item.className = 'notice-item';
                     item.innerHTML = `
                         <div class="notice-header">
-                            <span style="color: var(--text-main); font-weight: 700;">${data.title}</span>
+                            <span>${data.title}</span>
                             <span class="notice-date">${data.date}</span>
                         </div>
                         <div class="notice-content">${data.content}</div>
@@ -222,12 +317,11 @@
                 });
             } catch (e) {
                 console.error("공지 로드 실패:", e);
-                document.getElementById('noticeContainer').innerHTML = '<p style="color: var(--danger);">공지를 불러오지 못했습니다. 설정을 확인하세요.</p>';
+                document.getElementById('noticeContainer').innerHTML = '<p style="color: var(--danger); font-size: 0.9rem;">공지 피드를 연동하지 못했습니다.</p>';
             }
         }, 1200);
     });
 
-    // 🔒 고유 권한 코드 검증 (Firebase DB 대조 방식)
     async function verifyStaffCode() {
         const codeInput = document.getElementById('authCode').value.trim();
         if(!codeInput) return;
@@ -241,7 +335,6 @@
             if (docSnap.exists()) {
                 currentStaff = { code: codeInput, ...docSnap.data() };
                 
-                // 대시보드 전환
                 document.getElementById('lockScreen').style.display = 'none';
                 document.getElementById('staffName').innerText = currentStaff.name;
                 document.getElementById('staffRole').innerText = currentStaff.role;
@@ -252,11 +345,10 @@
             }
         } catch (err) {
             console.error(err);
-            alert("인증 처리 중 오류가 발생했습니다.");
+            alert("인증 시스템 통신 오류가 발생했습니다.");
         }
     }
 
-    // 🔒 실적 업로드 (현재 로그인한 사람의 권한 코드를 강제로 박아서 전송)
     async function uploadReport(e) {
         e.preventDefault();
         if(!currentStaff) return;
@@ -277,17 +369,15 @@
 
             alert("🛡️ 데이터베이스에 본인 실적이 안전하게 누적되었습니다.");
             
-            // 폼 입력 초기화
             document.getElementById('tickets').value = 0;
             document.getElementById('sanctions').value = 0;
             document.getElementById('details').value = '';
         } catch (err) {
             console.error(err);
-            alert("실적 저장에 실패했습니다.");
+            alert("실적 패킷 전송에 실패했습니다.");
         }
     }
 
-    // 로그아웃 (다시 화면 잠금)
     function lockDashboard() {
         currentStaff = null;
         document.getElementById('authCode').value = '';
