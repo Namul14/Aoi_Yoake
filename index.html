@@ -26,52 +26,67 @@
         window.db = db;
         window.firestoreUtils = { collection, addDoc, getDoc, doc, getDocs, query, orderBy };
     </script>
+  <!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>새벽 감성 웹사이트 디스플레이</title>
     <style>
-        :root {
-            --bg-main: #4c8dff;
-            --bg-sidebar: #a4c3fe;
-            --bg-card: #2f33fc;
-            --text-main: #f2f3f5;
-            --text-muted: #b5bac1;
-            --blurple: #000c93;
-            --blurple-hover: #4752c4;
-            --border: #3f4147;
-            --danger: #f23f43;
-            --success: #23a55a;
+        /* 페이지 기본 여백 초기화 */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: sans-serif;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans KR', sans-serif; }
-        body { background-color: var(--bg-main); color: var(--text-main); }
-        
-        header { background-color: var(--bg-sidebar); padding: 20px; text-align: center; border-bottom: 1px solid var(--border); }
-        
-        .container { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 20px; max-width: 1200px; margin: 0 auto; }
-        @media (min-width: 768px) { .container { grid-template-columns: 3fr 2fr; } }
 
-        section { background-color: var(--bg-card); padding: 20px; border-radius: 8px; border: 1px solid var(--border); height: fit-content; }
-        section h2 { font-size: 1.25rem; margin-bottom: 15px; padding-bottom: 8px; border-bottom: 2px solid var(--blurple); display: inline-block; }
+        /* 1. 전체 화면을 채우는 새벽녘 배경 그라데이션 */
+        .dawn-bg {
+            width: 100vw;
+            height: 100vh;
+            /* 짙은 블랙네이비에서 시작해 새벽 공기를 거쳐 안개 낀 흰색으로 이어지는 그라데이션 */
+            background: linear-gradient(135deg, #050B14 0%, #1C2D42 55%, #EAEFF8 100%);
+            
+            /* 콘텐츠 중앙 정렬 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
 
-        /* 공지사항 스타일 */
-        .notice-list { display: flex; flex-direction: column; gap: 15px; }
-        .notice-item { background-color: var(--bg-sidebar); padding: 15px; border-radius: 6px; border-left: 4px solid var(--blurple); }
-        .notice-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 5px; flex-wrap: wrap; font-size: 0.95rem;}
-        .notice-date { font-size: 0.85rem; color: var(--text-muted); font-weight: normal; }
-        .notice-content { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; white-space: pre-line; }
+        /* 2. 글자 자체에 입히는 새벽빛 텍스트 그라데이션 */
+        .dawn-title {
+            font-size: 3rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            
+            /* 흰색에서 시작해 밝은 하늘색으로 투명하게 겹치는 효과 */
+            background: linear-gradient(to right, #FFFFFF 30%, #93C5FD 70%, #3B82F6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            
+            margin-bottom: 10px;
+        }
 
-        /* 보안인증 및 실적입력 폼 스타일 */
-        .lock-screen, .dashboard-form { background-color: var(--bg-sidebar); padding: 20px; border-radius: 6px; border: 1px solid var(--border); text-align: center; }
-        .dashboard-form { display: none; text-align: left; }
-        
-        .form-group { margin-bottom: 15px; }
-        label { display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 6px; }
-        input, textarea, select { width: 100%; background-color: var(--bg-main); border: 1px solid var(--border); color: var(--text-main); padding: 10px; border-radius: 4px; outline: none; }
-        input:focus, textarea:focus { border-color: var(--blurple); }
+        /* 3. 본문 및 서브 텍스트 (눈이 편안한 은은한 푸른빛 회색) */
+        .dawn-subtitle {
+            font-size: 1.2rem;
+            color: #94A3B8;
+            font-weight: 400;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
 
-        .btn { background-color: var(--blurple); color: white; border: none; padding: 10px 15px; border-radius: 4px; font-weight: bold; cursor: pointer; width: 100%; transition: 0.2s; }
-        .btn:hover { background-color: var(--blurple-hover); }
-        .btn-logout { background-color: transparent; color: var(--text-muted); border: 1px solid var(--border); margin-top: 10px; }
-        .btn-logout:hover { background-color: var(--danger); color: white; }
+    <div class="dawn-bg">
+        <h1 class="dawn-title">새벽녘의 차분한 기록</h1>
+        <p class="dawn-subtitle">파란색과 검은색, 그리고 흰색이 만나는 순간</p>
+    </div>
 
-        .badge { background-color: var(--blurple); padding: 4px 8px; border-radius: 4px; font-size: 0.8rem; margin-left: 5px; }
+</body>
+</html>
     </style>
 </head>
 <body>
