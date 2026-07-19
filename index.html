@@ -24,9 +24,17 @@
   measurementId: "G-YTTCLS7CR5"
 };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+       const app = initializeApp(firebaseConfig);
 
+// 싱가포르(asia-southeast1) 데이터베이스 위치를 직접 지정해 줍니다.
+const db = window.firestoreUtils ? getFirestore(app) : getFirestore(app); 
+import { initializeFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+// 기존의 getFirestore(app) 대신 아래 코드로 교체하시면 가장 확실합니다.
+const db = initializeFirestore(app, {
+    host: "asia-southeast1-firestore.googleapis.com",
+    ssl: true
+});
         window.db = db;
         window.firestoreUtils = { collection, addDoc, getDoc, doc, getDocs, query, orderBy };
     </script>
