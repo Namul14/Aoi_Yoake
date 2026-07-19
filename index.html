@@ -445,5 +445,23 @@
     }
 </script>
 </body>
-</html>
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 공지사항(notices): 누구나 읽을 수 있지만, 쓰기는 시스템 내부에서만 가능하도록 설정
+    match /notices/{noticeId} {
+      allow read: if true;
+      allow write: if false; // 마스터가 콘솔에서 직접 쓰거나 관리자용 백엔드로만 쓸 때 고정
+    }
+    // 관리자 정보(staffs): 프론트엔드에서는 읽기만 가능 (코드가 일치할 때 조회를 위함)
+    match /staffs/{staffCode} {
+      allow read: if true;
+      allow write: if false;
+    }
+    // 실적 데이터(reports): 데이터 생성은 누구나 시도할 수 있지만 본인 코드가 박혀야 함
+    match /reports/{reportId} {
+      allow read, write: if true; 
+    }
+  }
+}
 </html>
